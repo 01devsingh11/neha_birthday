@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#060a1c">
+<title>Ek Taara Tumhare Naam ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500;1,600&family=Caveat:wght@500;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --night:#060a1c; --night2:#121a3d; --gold:#ffe3a3; --gold2:#f5c56b; --cream:#fff8ec;
+    --rose:#ff8fab; --ink:#2b1a24; --muted:rgba(255,248,236,.65);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden}
+  body{font-family:'Inter',system-ui,sans-serif;color:var(--cream);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(ellipse at 50% 120%,#1d2a5c 0%,var(--night2) 35%,var(--night) 75%) fixed;}
+  .serif{font-family:'Cormorant Garamond',serif}
+  .hand{font-family:'Caveat',cursive}
+  button{font-family:inherit;color:inherit;cursor:pointer}
+
+  /* ---------- layers ---------- */
+  #dawn{position:fixed;inset:0;z-index:0;opacity:0;transition:opacity 5s ease;overflow:hidden;
+    background:linear-gradient(180deg,#4b5d9e 0%,#c48bb0 38%,#ffb59a 62%,#ffd9a8 78%,#ffe9c4 100%)}
+  #dawn.on{opacity:1}
+  .sun{position:absolute;left:50%;bottom:-40vmin;width:44vmin;height:44vmin;margin-left:-22vmin;border-radius:50%;
+    background:radial-gradient(circle,#fffbe8 0%,#ffe7a6 40%,rgba(255,200,120,.0) 70%);
+    box-shadow:0 0 120px 60px rgba(255,215,150,.45);transition:bottom 7s cubic-bezier(.2,.7,.2,1)}
+  #dawn.on .sun{bottom:14vh}
+  .hills{position:absolute;left:0;right:0;bottom:0;width:100%;height:30vh}
+  #sky{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
+  #stars{position:fixed;inset:0;z-index:2;pointer-events:none}
+  #fx{position:fixed;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+
+  /* ---------- constellation stars ---------- */
+  .cstar{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border:none;background:none;pointer-events:none;opacity:0;
+    transition:opacity 1.2s ease}
+  .cstar.show{opacity:1}
+  .cstar.next,.cstar.done{pointer-events:auto}
+  .cstar i{position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#fff;
+    box-shadow:0 0 6px 2px rgba(255,227,163,.9),0 0 18px 6px rgba(255,227,163,.35);transition:.6s}
+  .cstar.next i{width:12px;height:12px;margin:-6px 0 0 -6px;animation:twk 1.4s ease-in-out infinite}
+  .cstar.next::before,.cstar.next::after{content:"";position:absolute;inset:14px;border-radius:50%;border:1.5px solid rgba(255,227,163,.8);animation:ping 1.8s ease-out infinite}
+  .cstar.next::after{animation-delay:.9s}
+  .cstar.done i{width:11px;height:11px;margin:-5.5px 0 0 -5.5px;box-shadow:0 0 8px 3px #fff,0 0 26px 10px rgba(255,200,120,.55)}
+  .cstar b{position:absolute;top:44px;left:50%;transform:translateX(-50%);white-space:nowrap;font:500 .7rem 'Inter';letter-spacing:.12em;color:var(--gold);opacity:0;transition:.6s}
+  .cstar.done b{opacity:.75}
+
+  /* ---------- text overlays ---------- */
+  .layer{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+    padding:max(28px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));opacity:0;visibility:hidden;transition:opacity 1.2s,visibility 1.2s}
+  .layer.on{opacity:1;visibility:visible}
+  .line{opacity:0;transform:translateY(12px);transition:opacity 1.4s ease,transform 1.4s ease}
+  .line.in{opacity:1;transform:none}
+  #intro h1{font-family:'Cormorant Garamond',serif;font-weight:500;font-style:italic;font-size:clamp(2.6rem,11vw,4.2rem);color:var(--gold);line-height:1.05;text-shadow:0 0 30px rgba(255,210,140,.35)}
+  #intro p{font-family:'Cormorant Garamond',serif;font-size:clamp(1.25rem,5vw,1.6rem);line-height:1.45;color:var(--muted);margin-top:1rem;max-width:360px}
+  .cta{margin-top:2.2rem;padding:.95rem 2rem;border-radius:999px;border:1px solid rgba(255,227,163,.55);background:rgba(255,227,163,.08);
+    font-size:.95rem;letter-spacing:.06em;color:var(--gold);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .2s,background .3s}
+  .cta:active{transform:scale(.96);background:rgba(255,227,163,.18)}
+
+  #hud{position:fixed;left:0;right:0;top:max(22px,env(safe-area-inset-top));z-index:4;text-align:center;padding:0 20px;opacity:0;transition:opacity 1s;pointer-events:none}
+  #hud.on{opacity:1}
+  #hud .k{font-size:.7rem;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,227,163,.7)}
+  #hud .t{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(1.4rem,6vw,1.9rem);margin-top:.3rem;color:var(--cream)}
+  #hudBottom{position:fixed;left:0;right:0;bottom:max(26px,env(safe-area-inset-bottom));z-index:4;text-align:center;padding:0 24px;
+    font-family:'Cormorant Garamond',serif;font-size:clamp(1.15rem,4.6vw,1.45rem);color:var(--muted);opacity:0;transition:opacity 1s;pointer-events:none;line-height:1.4}
+  #hudBottom.on{opacity:1}
+  #hudBottom b{color:var(--gold);font-weight:600}
+
+  /* ---------- memory card ---------- */
+  #memory{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(4,6,18,.55);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:.5s}
+  #memory.on{opacity:1;visibility:visible}
+  .polaroid{position:relative;background:#fffdf7;padding:12px 12px 0;width:min(320px,82vw);border-radius:3px;box-shadow:0 30px 70px rgba(0,0,0,.55);
+    transform:translateY(40px) rotate(-6deg) scale(.85);transition:transform .7s cubic-bezier(.2,1.4,.4,1)}
+  #memory.on .polaroid{transform:rotate(var(--r,-2deg))}
+  .polaroid::before{content:"";position:absolute;top:-13px;left:50%;width:96px;height:26px;transform:translateX(-50%) rotate(-3deg);background:rgba(255,227,163,.7)}
+  .polaroid img{display:block;width:100%;height:min(52vh,380px);object-fit:cover;background:#eee}
+  .polaroid .cap{font-family:'Caveat',cursive;font-size:1.75rem;color:var(--ink);text-align:center;padding:.55rem .4rem .2rem;line-height:1.15}
+  .polaroid .no{font-size:.66rem;letter-spacing:.25em;text-transform:uppercase;color:#a08a7a;text-align:center;padding-bottom:.8rem}
+  #memory .tap{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.8rem;color:rgba(255,248,236,.55)}
+
+  /* ---------- meteor ---------- */
+  #meteor{position:fixed;z-index:4;width:120px;height:120px;margin:-60px 0 0 -60px;border:none;background:none;display:none}
+  #meteor.on{display:block}
+  #meteor i{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#fff;box-shadow:0 0 14px 6px #fff,0 0 40px 16px rgba(255,220,160,.7)}
+  #meteor span{position:absolute;right:50%;top:50%;width:190px;height:3px;margin-top:-1.5px;transform-origin:right center;transform:rotate(var(--a,0deg));
+    background:linear-gradient(90deg,transparent,rgba(255,240,210,.9));border-radius:3px;filter:blur(.5px)}
+
+  /* ---------- finale ---------- */
+  #finale{justify-content:flex-start;padding-top:max(9vh,env(safe-area-inset-top));color:#3a2030}
+  #finale .k{font-size:.72rem;letter-spacing:.4em;text-transform:uppercase;color:#7a4a5a}
+  #finale .hb{font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:clamp(2.2rem,9vw,3.2rem);line-height:1;margin-top:.8rem;color:#5a2840}
+  #finale .nm{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:clamp(4.6rem,22vw,8rem);line-height:.95;letter-spacing:-.01em;
+    background:linear-gradient(180deg,#7a2246,#c2456e);-webkit-background-clip:text;background-clip:text;color:transparent}
+  #finale .sub{font-family:'Caveat',cursive;font-size:clamp(1.6rem,7vw,2.1rem);color:#8a3a5a;margin-top:.2rem}
+  #finale .note{font-family:'Cormorant Garamond',serif;font-size:clamp(1.1rem,4.4vw,1.3rem);line-height:1.5;color:#4a2a38;max-width:380px;margin-top:1.1rem}
+  #finale .bn{font-size:1.25rem;color:#8a3a5a;margin-top:.7rem}
+  #finale .cta{color:#5a2840;border-color:rgba(90,40,64,.4);background:rgba(255,255,255,.35)}
+
+  /* ---------- certificate ---------- */
+  #certL{background:rgba(30,16,26,.35);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);overflow-y:auto;justify-content:flex-start}
+  .cert{position:relative;width:min(380px,100%);margin:auto;padding:30px 24px 26px;border-radius:6px;color:var(--ink);text-align:center;
+    background:radial-gradient(circle at 50% 0%,#fffdf6,#f7ecd6);box-shadow:0 30px 80px rgba(0,0,0,.35);
+    transform:scale(.92) translateY(20px);transition:transform .9s cubic-bezier(.2,1.2,.4,1)}
+  #certL.on .cert{transform:none}
+  .cert::before{content:"";position:absolute;inset:9px;border:1.5px solid #c9a35c;border-radius:3px;pointer-events:none}
+  .cert::after{content:"";position:absolute;inset:14px;border:.5px solid rgba(201,163,92,.6);border-radius:2px;pointer-events:none}
+  .cert .k{font-size:.62rem;letter-spacing:.38em;text-transform:uppercase;color:#a07c3c}
+  .cert h3{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:1.9rem;line-height:1.05;margin-top:.4rem;color:#3a2030}
+  .cert .lead{font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.1rem;color:#6a4a50;margin-top:.8rem}
+  .cert .name{font-family:'Cormorant Garamond',serif;font-weight:600;font-size:2.6rem;color:#8a2a50;line-height:1.05;margin-top:.15rem}
+  .cert svg{display:block;margin:.6rem auto .2rem;width:150px;height:120px}
+  .cert dl{display:grid;grid-template-columns:auto 1fr;gap:.35rem .8rem;text-align:left;font-size:.82rem;margin:.6rem auto 0;max-width:290px}
+  .cert dt{color:#a07c3c;letter-spacing:.06em;font-size:.7rem;text-transform:uppercase;padding-top:.15rem}
+  .cert dd{color:#3a2030}
+  .cert .sig{font-family:'Caveat',cursive;font-size:1.7rem;color:#8a2a50;margin-top:.9rem}
+  .cert .seal{position:absolute;right:22px;top:22px;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle,#d4545f,#a32a3c);color:#ffe3a3;font-size:1.3rem;box-shadow:0 4px 10px rgba(0,0,0,.25);transform:rotate(-12deg)}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:1.2rem 0 .4rem}
+  .btn{padding:.8rem 1.3rem;border-radius:999px;border:none;font-size:.9rem;font-weight:500;background:#3a2030;color:#fff8ec;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .btn.ghost{background:rgba(255,255,255,.85);color:#3a2030}
+
+  #music{position:fixed;top:max(14px,env(safe-area-inset-top));right:14px;z-index:7;width:40px;height:40px;border-radius:50%;
+    border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;font-size:.95rem;display:none}
+
+  @keyframes twk{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+  @keyframes ping{from{transform:scale(.6);opacity:1}to{transform:scale(1.9);opacity:0}}
+</style>
+</head>
+<body>
+
+<div id="dawn">
+  <div class="sun"></div>
+  <svg class="hills" viewBox="0 0 400 120" preserveAspectRatio="none">
+    <path d="M0 70 C60 40 110 60 160 52 C220 42 260 20 320 38 C360 50 385 44 400 40 L400 120 L0 120Z" fill="#d98a8f" opacity=".55"/>
+    <path d="M0 88 C50 70 100 82 150 76 C210 68 250 92 310 80 C350 72 380 78 400 74 L400 120 L0 120Z" fill="#a8607a" opacity=".75"/>
+    <path d="M0 104 C70 92 130 106 200 100 C270 94 330 108 400 98 L400 120 L0 120Z" fill="#6e3c5a"/>
+  </svg>
+</div>
+<canvas id="sky"></canvas>
+<div id="stars"></div>
+
+<!-- intro -->
+<section class="layer on" id="intro">
+  <h1 class="line">Bubu…</h1>
+  <p class="line">aaj raat aasman ne<br>tumhare liye kuch likha hai</p>
+  <button class="cta line" id="begin">✦ aasman dekho</button>
+</section>
+
+<div id="hud"><div class="k" id="hudK">yaadon ke taare</div><div class="t" id="hudT">chamakte taare ko chhuo</div></div>
+<div id="hudBottom"></div>
+
+<!-- memory -->
+<div id="memory">
+  <div class="polaroid" id="pol"><img id="polImg" alt=""><div class="cap" id="polCap"></div><div class="no" id="polNo"></div></div>
+  <div class="tap">kahin bhi tap karo ✦</div>
+</div>
+
+<button id="meteor" aria-label="Shooting star"><span></span><i></i></button>
+
+<!-- finale -->
+<section class="layer" id="finale">
+  <p class="k line">28 · November</p>
+  <p class="hb line">Happy Birthday</p>
+  <p class="nm line">Neha</p>
+  <p class="sub line">meri jaan, meri Bubu</p>
+  <p class="note line" id="note"></p>
+  <p class="bn line">শুভ জন্মদিন, বুবু ❤️</p>
+  <button class="cta line" id="toCert">ek aakhri gift 🎁</button>
+</section>
+
+<!-- certificate -->
+<section class="layer" id="certL">
+  <div class="cert" id="cert">
+    <div class="k">Certificate of a Star</div>
+    <h3>Ek Taara<br>Tumhare Naam</h3>
+    <div class="lead">is taare ka naam ab hamesha ke liye hai</div>
+    <div class="name">Neha “Bubu”</div>
+    <svg id="certSvg" viewBox="-20 -16 40 36"></svg>
+    <dl>
+      <dt>Constellation</dt><dd>Bubu Major ♡</dd>
+      <dt>Coordinates</dt><dd id="coords"></dd>
+      <dt>Registered</dt><dd id="regd"></dd>
+      <dt>Valid till</dt><dd>hamesha. aur uske baad bhi.</dd>
+    </dl>
+    <div class="sig" id="certSig"></div>
+    <div class="seal">★</div>
+  </div>
+  <div class="row">
+    <button class="btn" id="save">↓ certificate save karo</button>
+    <button class="btn ghost" id="again">↺ phir se</button>
+  </div>
+</section>
+
+<canvas id="fx"></canvas>
+<button id="music" aria-label="Music">♪</button>
+
+<script>
+/* ===================== ✏️ EDIT HERE ===================== */
+const CFG = {
+  name: "Neha", nick: "Bubu", dob: "2003-11-28", from: "Tumhara Pagal",
+  memories: [
+    ["../assets/WhatsApp Image 2026-11-21 at 15.34.19 (1).jpeg", "jahan se hamari kahani shuru hoti hai", "hum"],
+    ["../assets/WhatsApp Image 2026-11-21 at 15.33.48 (1).jpeg", "subah ki pehli smile", "sukoon"],
+    ["../assets/WhatsApp Image 2026-11-21 at 15.34.18.jpeg",     "saree, lights… aur meri saans ruk gayi", "jaadu"],
+    ["../assets/WhatsApp Image 2026-11-21 at 15.33.47.jpeg",     "mirror selfie queen 👑", "attitude"],
+    ["../assets/WhatsApp Image 2026-11-21 at 15.34.20.jpeg",     "simple si, sabse pyaari", "masoomiyat"],
+    ["../assets/WhatsApp Image 2026-11-21 at 15.34.19 (2).jpeg", "har rang tum pe jachta hai", "khoobsurti"],
+    ["../assets/WhatsApp Image 2026-11-21 at 15.33.48.jpeg",     "ye wali nazar… bas", "nazar"],
+    ["../assets/WhatsApp Image 2026-11-21 at 15.34.19.jpeg",     "aur aaj — sirf tumhara din", "tum"]
+  ],
+  note: "Har raat main aasman dekhta hoon aur sochta hoon — itne saare taaron mein se, sabse roshan wala mere paas kaise aa gaya? Tum meri subah ho, meri raat ho, meri har dua ka jawab ho. Is saal tumhari har khwahish poori ho."
+};
+/* ======================================================== */
+
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const enc = p => encodeURI(p);
+const dob = new Date(CFG.dob + "T00:00:00"), today = new Date();
+let AGE = today.getFullYear() - dob.getFullYear();
+if (today < new Date(today.getFullYear(), dob.getMonth(), dob.getDate())) AGE++;
+CFG.memories.forEach(m => { const i = new Image(); i.src = enc(m[0]); });
+
+/* ================= SKY CANVAS ================= */
+const sky = $("#sky"), sx = sky.getContext("2d"), fx = $("#fx"), fxc = fx.getContext("2d");
+let W, H, DPR, U, HC = {x:0, y:0}, milky = null;
+let nightA = 1, dawnMode = false;
+const bgStars = [];
+function resize(){
+  DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+  [sky, fx].forEach(c => { c.width = W*DPR; c.height = H*DPR; });
+  sx.setTransform(DPR,0,0,DPR,0,0); fxc.setTransform(DPR,0,0,DPR,0,0);
+  U = Math.min(W/38, H*0.5/29); HC = {x: W/2, y: H*0.5};
+  buildMilky(); placeStars();
+}
+function buildMilky(){
+  milky = document.createElement("canvas"); milky.width = W*DPR; milky.height = H*DPR;
+  const m = milky.getContext("2d"); m.scale(DPR, DPR);
+  m.save(); m.translate(W/2, H/2); m.rotate(-0.5);
+  const len = Math.hypot(W, H);
+  const g = m.createLinearGradient(0, -H*.22, 0, H*.22);
+  g.addColorStop(0, "rgba(120,140,255,0)"); g.addColorStop(.5, "rgba(180,170,255,.10)"); g.addColorStop(1, "rgba(120,140,255,0)");
+  m.fillStyle = g; m.fillRect(-len/2, -H*.22, len, H*.44);
+  for (let i=0;i<1600;i++){
+    const x = (Math.random()-.5)*len, y = (Math.random()+Math.random()+Math.random()-1.5)*H*.12;
+    m.fillStyle = `rgba(255,255,255,${Math.random()*.35})`; m.fillRect(x, y, Math.random()*1.1+.2, Math.random()*1.1+.2);
+  }
+  for (let i=0;i<14;i++){
+    const x = (Math.random()-.5)*len*.8, y = (Math.random()-.5)*H*.15, r = Math.random()*80+40;
+    const cg = m.createRadialGradient(x,y,0,x,y,r); cg.addColorStop(0, `rgba(${200+Math.random()*55|0},150,255,.06)`); cg.addColorStop(1,"rgba(0,0,0,0)");
+    m.fillStyle = cg; m.beginPath(); m.arc(x,y,r,0,7); m.fill();
+  }
+  m.restore();
+}
+for (let i=0;i<260;i++) bgStars.push({x:Math.random(), y:Math.random(), r:Math.random()*1.3+.2, p:Math.random()*7, s:Math.random()*.8+.4,
+  c: Math.random()<.15 ? "#ffd9a8" : (Math.random()<.15 ? "#bcd0ff" : "#ffffff")});
+
+/* heart constellation */
+const HEART_T = [0, .62, 1.35, 2.2, Math.PI, 2*Math.PI-2.2, 2*Math.PI-1.35, 2*Math.PI-.62];
+const heartXY = t => ({x: 16*Math.pow(Math.sin(t),3), y: -(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) - 2.5});
+const toScr = p => ({x: HC.x + p.x*U, y: HC.y + p.y*U});
+const segs = [];          // {a,b,p}
+let heartGlow = 0, constellationDone = false;
+const starEls = [];
+function placeStars(){ starEls.forEach((el,i) => { const s = toScr(heartXY(HEART_T[i])); el.style.left = s.x + "px"; el.style.top = s.y + "px"; }); }
+
+/* shooting stars (ambient) */
+const shooters = [];
+function ambientShooter(){ if (nightA > .5 && Math.random() < .5) shooters.push({x: Math.random()*W, y: Math.random()*H*.4, vx: 7+Math.random()*4, vy: 3+Math.random()*2, l: 1}); }
+setInterval(ambientShooter, 3800);
+
+function drawSky(t){
+  sx.clearRect(0,0,W,H);
+  sx.globalAlpha = nightA;
+  // aurora
+  for (let k=0;k<3;k++){
+    const base = H*(.18 + k*.07), amp = 22 + k*10, hue = [160, 190, 300][k];
+    const g = sx.createLinearGradient(0, base-80, 0, base+80);
+    g.addColorStop(0, `hsla(${hue},90%,65%,0)`); g.addColorStop(.5, `hsla(${hue},90%,65%,${.055 - k*.012})`); g.addColorStop(1, `hsla(${hue},90%,65%,0)`);
+    sx.fillStyle = g; sx.beginPath(); sx.moveTo(0, base+80);
+    for (let x=0;x<=W;x+=20) sx.lineTo(x, base + Math.sin(x/160 + t/4000 + k)*amp + Math.sin(x/70 + t/2500)*8 - 60);
+    for (let x=W;x>=0;x-=20) sx.lineTo(x, base + Math.sin(x/160 + t/4000 + k)*amp + 70);
+    sx.closePath(); sx.fill();
+  }
+  sx.globalAlpha = nightA*.9; sx.drawImage(milky, 0, 0, W, H);
+  // stars
+  for (const s of bgStars){
+    sx.globalAlpha = nightA*(.25 + .75*Math.abs(Math.sin(t/1000*s.s + s.p)));
+    sx.fillStyle = s.c; sx.beginPath(); sx.arc(s.x*W, s.y*H, s.r, 0, 7); sx.fill();
+  }
+  // shooting stars
+  for (let i=shooters.length-1;i>=0;i--){
+    const m = shooters[i]; m.x += m.vx; m.y += m.vy; m.l -= .018;
+    const g = sx.createLinearGradient(m.x, m.y, m.x - m.vx*14, m.y - m.vy*14);
+    g.addColorStop(0, `rgba(255,255,255,${m.l})`); g.addColorStop(1, "rgba(255,255,255,0)");
+    sx.globalAlpha = nightA; sx.strokeStyle = g; sx.lineWidth = 1.6; sx.beginPath(); sx.moveTo(m.x, m.y); sx.lineTo(m.x - m.vx*14, m.y - m.vy*14); sx.stroke();
+    if (m.l <= 0) shooters.splice(i,1);
+  }
+  // heart glow
+  if (heartGlow > 0){
+    const pulse = .75 + .25*Math.sin(t/600);
+    sx.globalAlpha = heartGlow*pulse*Math.max(nightA, .0);
+    sx.beginPath();
+    for (let i=0;i<=120;i++){ const p = toScr(heartXY(i/120*Math.PI*2)); i ? sx.lineTo(p.x, p.y) : sx.moveTo(p.x, p.y); }
+    const rg = sx.createRadialGradient(HC.x, HC.y, 0, HC.x, HC.y, U*18);
+    rg.addColorStop(0, "rgba(255,143,171,.28)"); rg.addColorStop(1, "rgba(255,143,171,0)");
+    sx.fillStyle = rg; sx.fill();
+  }
+  // constellation lines
+  sx.globalAlpha = Math.max(nightA, 0); sx.lineCap = "round";
+  for (const s of segs){
+    if (s.p < 1) s.p = Math.min(1, s.p + .025);
+    const ta = HEART_T[s.a], tb = s.b === 0 ? Math.PI*2 : HEART_T[s.b], te = ta + (tb - ta)*ease(s.p);
+    sx.beginPath();
+    for (let k=0;k<=24;k++){ const q = toScr(heartXY(ta + (te - ta)*k/24)); k ? sx.lineTo(q.x, q.y) : sx.moveTo(q.x, q.y); }
+    sx.strokeStyle = "rgba(255,227,163,.22)"; sx.lineWidth = 6; sx.stroke();
+    sx.strokeStyle = "rgba(255,240,210,.95)"; sx.lineWidth = 1.4; sx.stroke();
+  }
+  sx.globalAlpha = 1;
+}
+const ease = x => 1 - Math.pow(1 - x, 3);
+
+/* ================= FX particles ================= */
+const P = [];
+function sparkle(x, y, n = 40, cols = ["#fff","#ffe3a3","#ffc2d4","#bcd0ff"]){
+  for (let i=0;i<n;i++){ const a = Math.random()*Math.PI*2, v = Math.random()*5 + 1.5;
+    P.push({k:"s", x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, l: 1, d: .012 + Math.random()*.02, r: Math.random()*2 + .8, c: cols[i%cols.length]}); }
+}
+let petalsOn = false;
+function petal(){ P.push({k:"p", x: Math.random()*W, y: -20, vx: Math.random()*.8 - .2, vy: Math.random()*.9 + .6, r: Math.random()*6 + 5,
+  rot: Math.random()*6, vr: (Math.random() - .5)*.06, sw: Math.random()*6, c: ["#ff9fb5","#ffc2d1","#ff7f9f","#ffd6e0"][Math.random()*4|0], l: 1}); }
+function drawFx(t){
+  fxc.clearRect(0,0,W,H);
+  if (petalsOn && Math.random() < .07) petal();
+  for (let i=P.length-1;i>=0;i--){
+    const p = P[i];
+    if (p.k === "s"){
+      p.x += p.vx; p.y += p.vy; p.vx *= .96; p.vy = p.vy*.96 + .03; p.l -= p.d;
+      fxc.globalAlpha = Math.max(0, p.l); fxc.fillStyle = p.c; fxc.beginPath(); fxc.arc(p.x, p.y, p.r, 0, 7); fxc.fill();
+      if (p.l <= 0) P.splice(i,1);
+    } else {
+      p.x += p.vx + Math.sin(t/900 + p.sw)*.6; p.y += p.vy; p.rot += p.vr;
+      fxc.save(); fxc.globalAlpha = .75; fxc.translate(p.x, p.y); fxc.rotate(p.rot); fxc.fillStyle = p.c;
+      fxc.beginPath(); fxc.ellipse(0, 0, p.r, p.r*.55, 0, 0, 7); fxc.fill(); fxc.restore();
+      if (p.y > H + 30) P.splice(i,1);
+    }
+  }
+  fxc.globalAlpha = 1;
+}
+function loop(t){ drawSky(t); drawFx(t); requestAnimationFrame(loop); }
+
+/* ================= AUDIO ================= */
+let AC, master, musicOn = true, padNodes = [];
+const F = {A2:110,B2:123.47,C3:130.81,D3:146.83,E3:164.81,F2:87.31,G2:98,A3:220,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+function ac(){ if (!AC){ AC = new (window.AudioContext||window.webkitAudioContext)(); master = AC.createGain(); master.gain.value = 1; master.connect(AC.destination); }
+  if (AC.state === "suspended") AC.resume(); return AC; }
+function bell(f, t = ac().currentTime + .02, v = .13, len = 2.6){
+  const a = ac(), g = a.createGain(), o = a.createOscillator(), o2 = a.createOscillator(), g2 = a.createGain();
+  o.type = "sine"; o.frequency.value = f; o2.type = "sine"; o2.frequency.value = f*2.76; g2.gain.value = .18;
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0004, t + len);
+  o.connect(g); o2.connect(g2).connect(g); g.connect(master); o.start(t); o2.start(t); o.stop(t + len); o2.stop(t + len);
+}
+function startPad(){
+  const a = ac(), lp = a.createBiquadFilter(), g = a.createGain();
+  lp.type = "lowpass"; lp.frequency.value = 700; g.gain.value = 0; g.gain.linearRampToValueAtTime(.05, a.currentTime + 4);
+  lp.connect(g).connect(master);
+  const chords = [["C3","E3","G2"],["A2","C3","E3"],["F2","A2","C3"],["G2","B2","D3"]];
+  const oscs = [0,1,2].map(i => { const o = a.createOscillator(), o2 = a.createOscillator(); o.type = o2.type = "sine"; o2.detune.value = 7;
+    o.connect(lp); o2.connect(lp); o.start(); o2.start(); return [o, o2]; });
+  let ci = 0;
+  const step = () => { const ch = chords[ci++ % 4], now = a.currentTime;
+    oscs.forEach(([o,o2], i) => { o.frequency.setTargetAtTime(F[ch[i]], now, .8); o2.frequency.setTargetAtTime(F[ch[i]]*2, now, .8); }); };
+  step(); setInterval(step, 6000); padNodes = [g];
+}
+function setMusic(on){ musicOn = on; if (master) master.gain.setTargetAtTime(on ? 1 : 0, AC.currentTime, .2); $("#music").textContent = on ? "♪" : "✕"; }
+$("#music").onclick = () => setMusic(!musicOn);
+const MEL = ["G4","G4","A4","G4","C5","B4","G4","G4"];
+const REST = [["A4",1],["G4",1],["D5",1],["C5",2],["G4",.75],["G4",.25],["G5",1],["E5",1],["C5",1],["B4",1],["A4",2],["F5",.75],["F5",.25],["E5",1],["C5",1],["D5",1],["C5",3]];
+function playFull(){
+  const B = .5; let t = ac().currentTime + .1;
+  const head = [["G4",.75],["G4",.25],["A4",1],["G4",1],["C5",1],["B4",2],["G4",.75],["G4",.25]];
+  head.concat(REST).forEach(([n,b]) => { bell(F[n], t, .12); t += b*B; });
+}
+
+/* ================= FLOW ================= */
+(async () => { const ls = document.querySelectorAll("#intro .line"); for (const l of ls){ await sleep(700); l.classList.add("in"); } })();
+
+$("#begin").onclick = async () => {
+  ac(); startPad(); bell(F.C5); $("#music").style.display = "block";
+  $("#intro").classList.remove("on");
+  await sleep(1300);
+  buildConstellation();
+};
+
+let cur = 0;
+function buildConstellation(){
+  CFG.memories.slice(0, 8).forEach((m, i) => {
+    const b = document.createElement("button"); b.className = "cstar"; b.setAttribute("aria-label", "star " + (i+1));
+    b.innerHTML = `<i></i><b>${m[2]}</b>`; b.onclick = () => tapStar(i);
+    $("#stars").appendChild(b); starEls.push(b);
+    setTimeout(() => b.classList.add("show"), 300 + i*220);
+  });
+  placeStars();
+  setTimeout(() => { starEls[0].classList.add("next"); $("#hud").classList.add("on");
+    hudBottom("har taara ek yaad hai — <b>chamakte wale</b> ko chhuo"); }, 2400);
+}
+function hudBottom(html){ const h = $("#hudBottom"); h.classList.remove("on"); setTimeout(() => { h.innerHTML = html; if (html) h.classList.add("on"); }, 400); }
+
+function tapStar(i){
+  if (i !== cur || $("#memory").classList.contains("on")) return;
+  const el = starEls[i]; el.classList.remove("next"); el.classList.add("done");
+  bell(F[MEL[i]], undefined, .16);
+  const r = el.getBoundingClientRect(); sparkle(r.left + 32, r.top + 32, 36);
+  if (i > 0) segs.push({a: i-1, b: i, p: 0});
+  hudBottom("");
+  setTimeout(() => openMemory(i), 650);
+}
+function openMemory(i){
+  const [src, cap] = CFG.memories[i];
+  $("#polImg").src = enc(src); $("#polCap").textContent = cap; $("#polNo").textContent = `taara ${i+1} / 8`;
+  $("#pol").style.setProperty("--r", (i % 2 ? 2.5 : -2.5) + "deg");
+  $("#memory").classList.add("on");
+}
+$("#memory").onclick = () => {
+  if (!$("#memory").classList.contains("on")) return;
+  $("#memory").classList.remove("on");
+  cur++;
+  if (cur < 8){
+    setTimeout(() => starEls[cur].classList.add("next"), 500);
+    const msgs = ["", "agla taara… ✦", "", "aadha raasta ho gaya ♡", "", "bas thode aur…", "aakhri taara ✦"];
+    if (msgs[cur]) hudBottom(msgs[cur]);
+  } else completeHeart();
+};
+
+async function completeHeart(){
+  segs.push({a: 7, b: 0, p: 0});
+  await sleep(700);
+  constellationDone = true;
+  for (let k=0;k<=40;k++){ heartGlow = k/40; await sleep(30); }
+  starEls.forEach((el, i) => { const r = el.getBoundingClientRect(); setTimeout(() => sparkle(r.left + 32, r.top + 32, 22), i*90); });
+  playFull();
+  $("#hudK").textContent = "constellation mil gaya"; $("#hudT").innerHTML = "<i>Bubu Major</i> ♡";
+  hudBottom("aasman ke har taare ne milke<br>tumhare liye <b>Happy Birthday</b> gaaya 🎶");
+  await sleep(10500);
+  meteorScene();
+}
+
+/* ---------- shooting star ---------- */
+let meteorRun = true;
+async function meteorScene(){
+  $("#hudK").textContent = "jaldi!"; $("#hudT").textContent = "ek tootta taara aa raha hai 🌠";
+  hudBottom("use <b>pakdo</b> aur ek wish maango");
+  const m = $("#meteor"); m.classList.add("on");
+  const ang = Math.atan2(.45, 1) * 180/Math.PI; m.querySelector("span").style.setProperty("--a", ang + "deg");
+  let t0 = performance.now();
+  (function fly(t){
+    if (!meteorRun) return;
+    const dur = 5200, p = ((t - t0) % dur)/dur;
+    const x = -60 + p*(W + 120), y = H*.18 + p*(W + 120)*.45*.55;
+    m.style.left = x + "px"; m.style.top = y + "px";
+    requestAnimationFrame(fly);
+  })(t0);
+}
+$("#meteor").onclick = async () => {
+  if (!meteorRun) return; meteorRun = false;
+  const m = $("#meteor"), r = m.getBoundingClientRect(); m.classList.remove("on");
+  sparkle(r.left + 60, r.top + 60, 90); bell(F.G5, undefined, .14); setTimeout(() => bell(F.E5, undefined, .12), 160); setTimeout(() => bell(F.C5*2, undefined, .1), 320);
+  $("#hudK").textContent = "wish sun li gayi ✦"; $("#hudT").textContent = "ab dheere se… subah hone do";
+  hudBottom("");
+  await sleep(2600);
+  sunrise();
+};
+
+/* ---------- sunrise ---------- */
+async function sunrise(){
+  $("#hud").classList.remove("on");
+  $("#dawn").classList.add("on");
+  starEls.forEach(el => { el.style.transition = "opacity 3s"; el.style.opacity = 0; });
+  const t0 = performance.now();
+  (function fade(t){ nightA = Math.max(0, 1 - (t - t0)/4500); if (nightA > 0) requestAnimationFrame(fade); })(t0);
+  document.querySelector('meta[name="theme-color"]').content = "#ffd9a8";
+  $("#music").style.borderColor = "rgba(90,40,64,.3)"; $("#music").style.color = "#5a2840";
+  await sleep(3500);
+  petalsOn = true;
+  $("#note").textContent = CFG.note;
+  $("#finale").classList.add("on");
+  const ls = document.querySelectorAll("#finale .line");
+  for (const l of ls){ l.classList.add("in"); await sleep(l.classList.contains("note") ? 1600 : 750); }
+}
+
+/* ---------- certificate ---------- */
+$("#coords").textContent = `RA 28h 11m · Dec +${AGE}°`;
+const regDate = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+$("#regd").textContent = regDate.toLocaleDateString("en-IN", {day:"numeric", month:"long", year:"numeric"});
+$("#certSig").innerHTML = "— " + CFG.from + "<br><small style=\"font-size:.7em;opacity:.8\">with all my love</small>";
+(function certSvg(){
+  const pts = HEART_T.map(t => heartXY(t)), curve = [];
+  for (let i=0;i<=80;i++){ const q = heartXY(i/80*Math.PI*2); curve.push(q.x.toFixed(2) + "," + (q.y + 1).toFixed(2)); }
+  let s = `<polyline points="${curve.join(" ")}" fill="none" stroke="#c9a35c" stroke-width=".35"/>`;
+  pts.forEach(p => s += `<circle cx="${p.x.toFixed(2)}" cy="${(p.y + 1).toFixed(2)}" r="1" fill="#8a2a50"/>`);
+  $("#certSvg").innerHTML = s;
+})();
+$("#toCert").onclick = () => { sparkle(W/2, H*.7, 60, ["#ff9fb5","#ffe3a3","#fff"]); $("#finale").classList.remove("on"); setTimeout(() => $("#certL").classList.add("on"), 600); };
+$("#again").onclick = () => location.reload();
+
+async function makeCert(){
+  await document.fonts.ready;
+  const c = document.createElement("canvas"), w = 1080, h = 1500; c.width = w; c.height = h; const x = c.getContext("2d");
+  const bg = x.createRadialGradient(w/2, 0, 50, w/2, h/2, h); bg.addColorStop(0, "#fffdf6"); bg.addColorStop(1, "#f3e4c6");
+  x.fillStyle = bg; x.fillRect(0, 0, w, h);
+  x.strokeStyle = "#c9a35c"; x.lineWidth = 5; x.strokeRect(30, 30, w-60, h-60); x.lineWidth = 1.5; x.strokeRect(48, 48, w-96, h-96);
+  x.textAlign = "center"; x.fillStyle = "#a07c3c"; x.font = "500 30px Inter"; x.letterSpacing = "10px";
+  x.fillText("CERTIFICATE OF A STAR", w/2, 170); x.letterSpacing = "0px";
+  x.fillStyle = "#3a2030"; x.font = "600 96px 'Cormorant Garamond'"; x.fillText("Ek Taara", w/2, 290); x.fillText("Tumhare Naam", w/2, 390);
+  x.fillStyle = "#6a4a50"; x.font = "italic 500 44px 'Cormorant Garamond'"; x.fillText("is taare ka naam ab hamesha ke liye hai", w/2, 480);
+  x.fillStyle = "#8a2a50"; x.font = "600 120px 'Cormorant Garamond'"; x.fillText(`${CFG.name} “${CFG.nick}”`, w/2, 610);
+  // constellation
+  const pts = HEART_T.map(t => heartXY(t)), sc = 13, cx = w/2, cy = 790;
+  x.strokeStyle = "#c9a35c"; x.lineWidth = 3; x.beginPath(); for (let i=0;i<=120;i++){ const q = heartXY(i/120*Math.PI*2), X = cx + q.x*sc, Y = cy + q.y*sc; i ? x.lineTo(X,Y) : x.moveTo(X,Y); } x.stroke();
+  pts.forEach(p => { x.fillStyle = "#8a2a50"; x.beginPath(); x.arc(cx + p.x*sc, cy + p.y*sc, 10, 0, 7); x.fill(); });
+  const rows = [["CONSTELLATION","Bubu Major ♡"],["COORDINATES",$("#coords").textContent],["REGISTERED",$("#regd").textContent],["VALID TILL","hamesha. aur uske baad bhi."]];
+  rows.forEach(([k,v], i) => { const y = 1060 + i*68; x.textAlign = "right"; x.fillStyle = "#a07c3c"; x.font = "500 26px Inter"; x.fillText(k, 420, y);
+    x.textAlign = "left"; x.fillStyle = "#3a2030"; x.font = "400 34px Inter"; x.fillText(v, 450, y); });
+  x.textAlign = "center"; x.fillStyle = "#8a2a50"; x.font = "700 70px Caveat"; x.fillText("— " + CFG.from, w/2, 1365);
+  x.font = "500 44px Caveat"; x.globalAlpha = .8; x.fillText("with all my love", w/2, 1420); x.globalAlpha = 1;
+  x.save(); x.translate(w - 160, 170); x.rotate(-.2); x.fillStyle = "#b23a4c"; x.beginPath(); x.arc(0, 0, 70, 0, 7); x.fill();
+  x.fillStyle = "#ffe3a3"; x.font = "60px serif"; x.textBaseline = "middle"; x.fillText("★", 0, 4); x.restore();
+  return c;
+}
+$("#save").onclick = async () => {
+  const c = await makeCert();
+  c.toBlob(async blob => {
+    const file = new File([blob], "bubu-star-certificate.png", {type: "image/png"});
+    if (navigator.canShare && navigator.canShare({files: [file]})){ try { await navigator.share({files: [file], title: "Ek Taara Tumhare Naam"}); return; } catch(e){} }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove();
+  }, "image/png");
+};
+
+addEventListener("resize", resize);
+resize();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
